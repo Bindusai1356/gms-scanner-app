@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1F3B57">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GMS Scanners">
+<title>GMS Scanners</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{--bg:#f3f5f7;--card:#fff;--ink:#17222e;--mut:#5b6875;--line:#d8dee4;--head:#1F3B57;--headink:#fff;
+--accent:#1b5e91;--ok:#C6EFCE;--okink:#006100;--no:#FFC7CE;--noink:#9C0006;--pass:#00803c;--hover:#eaf1f7;--shade:rgba(10,20,30,.45);color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#10171e;--card:#18222c;--ink:#e6ebf0;--mut:#9aa8b5;--line:#2c3945;--head:#24435f;
+--accent:#7fbbe8;--ok:#173f26;--okink:#a5e6b7;--no:#4a2028;--noink:#f6b6bf;--pass:#0a8a46;--hover:#22303d;--shade:rgba(0,0,0,.6);color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+header{background:var(--head);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 12px 0}
+.top{display:flex;align-items:center;gap:10px;min-height:36px}
+.top h1{font-size:17px;margin:0;white-space:nowrap}
+.top #when{flex:1;text-align:right;font-size:12px;opacity:.85}
+.top button{background:none;border:1px solid rgba(255,255,255,.4);border-radius:8px;color:#fff;min-height:36px;padding:0 12px}
+.strip{display:flex;overflow-x:auto;scrollbar-width:none;gap:6px}
+.strip::-webkit-scrollbar{display:none}
+#scanners{padding:8px 0 10px}
+#scanners button{flex:none;border:1px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:20px;padding:0 13px;min-height:38px;white-space:nowrap}
+#scanners button[aria-selected=true]{background:#fff;color:#1F3B57;font-weight:600}
+#scanners b{font-weight:600;font-size:12px;margin-left:5px;opacity:.8}
+#sheets{background:var(--card);border-bottom:1px solid var(--line);padding:0 8px;gap:0;flex:none}
+#sheets button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:0 11px;min-height:42px;color:var(--mut);white-space:nowrap}
+#sheets button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--accent)}
+#info{font-size:12px;color:var(--mut);padding:7px 12px 0;flex:none;}
+#acts .act{border-color:var(--accent);font-weight:600}
+#chips{padding:0 12px 8px;flex:none}#chips button{min-height:36px;font-size:13px;background:var(--hover)}
+#info.st div{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:699px){#acts{flex-basis:100%}#info.st:not(.open) div{white-space:nowrap}#info.st div:first-child{display:none}}
+#zoom{display:flex;justify-content:center;gap:6px;padding:6px 12px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);flex:none}
+#zoom button{min-height:42px;min-width:48px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 14px}
+#zin,#zout{font-size:20px}#zv{font-variant-numeric:tabular-nums;min-width:68px!important}
+#info .warn{color:var(--noink);font-weight:600}
+#tools{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;flex:none;align-items:center}
+#q{flex:1;min-width:0;max-width:420px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 12px;font-size:16px}
+#count{font-size:12px;color:var(--mut);white-space:nowrap}
+#acts button,#chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:40px;padding:0 12px;white-space:nowrap}
+#grid{flex:1;overflow:auto;background:var(--card);border-top:1px solid var(--line);overscroll-behavior:contain;touch-action:pan-x pan-y;--z:1;--rh:36px}
+table{border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:calc(13.5px*var(--z));line-height:1.1;font-variant-numeric:tabular-nums}
+th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0 calc(8px*var(--z));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+td{height:var(--rh);background:var(--card)}
+td.n{text-align:right}
+th{position:sticky;top:0;z-index:2;background:var(--head);color:#fff;padding:0;height:calc(74px*var(--z));vertical-align:top}
+th button{width:100%;height:calc(74px*var(--z));background:none;border:0;color:#fff;text-align:left;font-size:calc(12px*var(--z));font-weight:600;line-height:1.2;padding:calc(5px*var(--z)) calc(7px*var(--z));white-space:normal;overflow-wrap:break-word;overflow:hidden;display:block}
+th.on button{box-shadow:inset 0 -4px #ffd166}
+.pin{position:sticky;left:0;z-index:1;font-weight:600;box-shadow:1px 0 0 var(--line)}
+th.pin{z-index:3}
+tbody tr.r{cursor:pointer}
+@media(hover:hover){tbody tr.r:hover td:not(.y):not(.x):not(.p):not(.s){background:var(--hover)}}
+td.sp{padding:0;border:0;height:auto}
+.y{background:var(--ok);color:var(--okink)}.x{background:var(--no);color:var(--noink)}.p{background:var(--pass);color:#fff;font-weight:600}
+.none{font-size:15px;height:48px}
+.bar{height:calc(10px*var(--z));border-radius:0 4px 4px 0;background:var(--accent);min-width:1px}
+#msg{padding:28px 20px;color:var(--mut);max-width:520px;margin:0 auto;text-align:center}
+#msg input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 12px;font-size:16px;margin:14px 0 10px}
+.main{background:var(--accent);color:var(--card);border:0;border-radius:8px;min-height:46px;padding:0 20px;font-weight:600}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:86dvh;border-radius:16px 16px 0 0;background:var(--card);color:var(--ink)}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:var(--shade)}
+@media(min-width:700px){dialog{margin:auto;border-radius:14px}}
+.dh{display:flex;align-items:center;gap:10px;padding:12px 8px 12px 16px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:17px;margin:0;flex:1;overflow-wrap:anywhere}
+.dh button{border:0;background:none;min-width:44px;min-height:44px;font-size:22px;color:var(--mut)}
+.db{overflow:auto;padding:4px 16px calc(20px + env(safe-area-inset-bottom))}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}
+.kv span:first-child{color:var(--mut);overflow-wrap:anywhere}
+.kv span:last-child{text-align:right;font-weight:600;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.kv .y,.kv .x,.kv .p{border-radius:6px;padding:0 9px}
+.row{display:flex;gap:8px;margin:12px 0}
+.row>*{flex:1;min-width:0;min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px}
+.row .main{background:var(--accent);border:0}
+.row .sel{border:2px solid var(--accent);font-weight:600}
+.vals label{display:flex;gap:12px;align-items:center;min-height:44px;border-bottom:1px solid var(--line)}
+.vals input{width:20px;height:20px;flex:none}
+.lab{font-size:13px;color:var(--mut);margin:14px 0 0}.lab+.row{margin-top:6px}
+#df{margin:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.mc{border-bottom:1px solid var(--line)}.mc>label{display:flex;gap:12px;align-items:center;min-height:46px;overflow-wrap:anywhere}
+.mc input[type=checkbox]{width:20px;height:20px;flex:none}.ed{padding-bottom:8px}.mc .ed{padding:0 0 12px 12px;border-left:3px solid var(--accent)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="top"><h1>GMS Scanners</h1><span id="when" role="status"></span><button id="refresh">Refresh</button></div>
+<div id="scanners" class="strip" role="tablist" aria-label="Scanner"></div></header>
+<div id="sheets" class="strip" role="tablist" aria-label="Sheet"></div>
+<div id="info"></div>
+<div id="tools" hidden><input id="q" type="search" placeholder="Search symbol, name, sector" aria-label="Search"><span id="count"></span><div id="acts" class="strip"><button id="filtBtn">Filter &amp; sort</button><button id="colsBtn">Columns</button><button id="clear" hidden>Clear</button></div></div>
+<div id="chips" class="strip" hidden></div>
+<div id="grid" tabindex="-1"><div id="msg">Loading…</div></div>
+<div id="zoom" role="group" aria-label="Zoom"><button id="zout" aria-label="Zoom out">−</button><button id="zv" aria-label="Zoom, tap for 100%">100%</button><button id="zin" aria-label="Zoom in">+</button><button id="fit">Fit width</button></div>
+<dialog id="dlg"><div class="dh"><h2 id="dt"></h2><button id="dx" aria-label="Close">×</button></div><div class="db" id="dbody"></div><div id="df" class="row" hidden></div></dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+let key,index,data={},cur=store.get("gms_scanner"),sheet=store.get("gms_sheet")||"Dashboard";
+let view={},busy=false;               // view: sort + filters, per scanner+sheet
+
+/* ---- private key and decryption ---- */
+const readKey=s=>{const m=/(?:^|[#&]|\s)k=([\w-]{43})/.exec(s)||/^\s*([\w-]{43})\s*$/.exec(s);return m&&m[1]};
+async function useKey(s){const b=atob(s.replace(/-/g,"+").replace(/_/g,"/")+"=");
+  key=await crypto.subtle.importKey("raw",Uint8Array.from(b,c=>c.charCodeAt(0)),"AES-GCM",false,["decrypt"]);store.set("gms_key",s)}
+async function load(name,fresh){
+  const r=await fetch(name+(fresh?"?t="+Date.now():""),fresh?{cache:"no-store"}:{});
+  if(!r.ok)throw Object.assign(new Error("download failed ("+r.status+")"),{net:true,status:r.status});
+  const b=new Uint8Array(await r.arrayBuffer());let plain;
+  try{plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:b.subarray(0,12)},key,b.subarray(12))}
+  catch{throw Object.assign(new Error("key"),{badKey:true})}
+  return new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).json()}
+
+/* ---- loading ---- */
+function message(...k){$("grid").replaceChildren(el("div",{id:"msg"},...k));$("tools").hidden=true;$("info").replaceChildren()}
+function askKey(bad){$("scanners").replaceChildren();$("sheets").replaceChildren();
+  const i=el("input",{placeholder:"Paste your private link here",autocomplete:"off"});
+  i.setAttribute("aria-label","Private link");
+  const go=async()=>{const k=readKey(i.value);if(!k){p.textContent="That is not the full private link. Copy it again from your PC.";return}
+    await useKey(k);history.replaceState(null,"","#k="+k);start()};
+  const p=el("p",{textContent:bad?"This link no longer opens the data. Use the newest link from your PC.":
+    "This app is private. Scan the QR code on your PC (Desktop: GMS phone app link), or paste the link here."});
+  message(p,i,el("button",{className:"main",textContent:"Open",onclick:go}))}
+function ago(ms){const m=Math.round((Date.now()-ms)/6e4);return m<1?"just now":m<60?m+" min ago":m<2880?Math.round(m/60)+" h ago":Math.round(m/1440)+" days ago"}
+function showWhen(){if(index&&index.published)$("when").textContent="Updated "+ago(index.published)}
+async function start(){
+  if(busy)return;busy=true;$("refresh").disabled=true;
+  try{const n=await load("index.bin",true);
+    if(index&&index.app&&n.app!==index.app)return location.reload();
+    const changed=!index||n.published!==index.published;index=n;showWhen();
+    if(!index.scanners.length)message("No scanner results yet. They appear here after the scanners have run on your PC.");
+    else if(changed){if(!index.scanners.some(s=>s.id===cur))cur=index.scanners[0].id;tabs();await open()}
+  }catch(e){
+    if(e.badKey){index=null;askKey(true)}
+    else if(index)$("when").textContent="No connection. Showing saved data";
+    else message("Could not load the results ("+e.message+"). Check your internet, then press Refresh.")}
+  finally{busy=false;$("refresh").disabled=false}}
+async function open(){
+  const want=cur,s=index.scanners.find(x=>x.id===cur);
+  if(!data[s.file]){message("Loading "+s.name+"…");
+    try{const d=await load(s.file);for(const f in data)if(!index.scanners.some(x=>x.file===f))delete data[f];data[s.file]=d}
+    catch(e){if(cur===want)message("Could not load "+s.name+" ("+e.message+"). Press Refresh to try again.");index.published=0;return}}
+  if(cur===want)draw()}
+
+/* ---- tabs ---- */
+function tabs(){$("scanners").replaceChildren(...index.scanners.map(s=>{
+  const b=el("button",{onclick:()=>{cur=s.id;store.set("gms_scanner",cur);tabs();open()}},s.name,el("b",{textContent:s.pass+" pass"}));
+  b.setAttribute("role","tab");b.setAttribute("aria-selected",s.id===cur);return b}));
+  $("scanners").querySelector("[aria-selected=true]")?.scrollIntoView({block:"nearest",inline:"nearest"})}
+
+/* ---- table ---- */
+let T;                                 // the table being shown
+const fmt=v=>v==null?"":typeof v==="number"?v.toLocaleString("en-IN",{maximumFractionDigits:2}):String(v);
+const isRule=c=>/[A-Z]/.test(c);       // rule columns are the ones with capital letters
+function cls(c,v){if(c==="status"&&String(v).startsWith("PASS"))return"p";
+  if(T.stock&&isRule(c)){if(v==="YES")return"y";if(v==="no")return"x"}return""}
+function tint(ci,v){const s=T.scale[ci];if(!s||typeof v!=="number")return"";
+  let [a,m,b]=s,t=v<=m?(m===a?.5:(v-a)/(m-a)/2):(b===m?.5:.5+(v-m)/(b-m)/2);
+  if(T.cols[ci]==="sector_rank")t=1-t;
+  return`hsl(${Math.round(t*130)} 75% 50% / .32)`}
+function draw(){
+  const d=data[index.scanners.find(x=>x.id===cur).file];
+  if(!d.sheets.some(s=>s.name===sheet))sheet=d.sheets[0].name;
+  $("sheets").replaceChildren(...d.sheets.map(s=>{const b=el("button",{textContent:s.name,onclick:()=>{sheet=s.name;store.set("gms_sheet",sheet);draw()}});
+    b.setAttribute("role","tab");b.setAttribute("aria-selected",s.name===sheet);return b}));
+  const s=d.sheets.find(x=>x.name===sheet),V=view[cur+"|"+sheet]??={q:"",sorts:[],f:{}};   // filters are kept by column name
+  $("info").className=s.notes.length>1?"st":"";
+  $("info").replaceChildren(...s.notes.map(n=>el("div",{textContent:n,className:/NOT used|DEMO/.test(n)?"warn":""})));
+  T={cols:s.columns,rows:s.rows,V,stock:s.columns.includes("symbol")&&s.columns.includes("status"),scale:{}};
+  T.pin=Math.max(0,T.cols.indexOf("symbol"));
+  T.num=T.cols.map((c,i)=>{const r=T.rows.filter(r=>r[i]!=null);return r.length>0&&r.every(r=>typeof r[i]==="number")});
+  if(T.stock)for(const c of["rs_rank","momentum_rank","sector_rank"]){const i=T.cols.indexOf(c),v=T.rows.map(r=>r[i]).filter(x=>typeof x==="number").sort((a,b)=>a-b);
+    if(v.length)T.scale[i]=[v[0],v[v.length>>1],v[v.length-1]]}
+  T.w=T.cols.map((c,i)=>{let m=0;for(const r of T.rows)m=Math.max(m,fmt(r[i]).length);
+    const h=Math.max(...c.split(/[_ ]/).map(x=>x.length+1))*7.4+16;return Math.round(Math.min(c==="name"?180:230,Math.max(58,m*(c==="symbol"?10.2:7.7)+20,h)))});
+  T.funnel=T.cols[1]==="Stocks passing";if(T.funnel){T.w[0]=190;T.max=Math.max(1,...T.rows.map(r=>r[1]))}
+  $("tools").hidden=T.rows.length<13;$("colsBtn").hidden=!T.stock;$("q").value=V.q;
+  build();$("grid").scrollTo(0,0)}
+function build(){                      // makes the table for the columns that are switched on
+  T.vis=T.cols.map((_,i)=>i).filter(i=>!T.stock||i===T.pin||!hidden.has(T.cols[i]));
+  T.tw=T.vis.reduce((a,i)=>a+T.w[i],0);
+  const z=w=>`calc(${w}px*var(--z))`,cg=el("colgroup",{},...T.vis.map(i=>el("col",{style:"width:"+z(T.w[i])}))),tb=el("table");
+  if(T.funnel)cg.append(el("col",{style:"width:min(30vw,360px)"}));
+  tb.style.width=T.funnel?`calc(${T.tw}px*var(--z) + min(30vw,360px))`:z(T.tw);
+  T.head=el("tr");T.body=el("tbody");tb.append(cg,el("thead",{},T.head),T.body);
+  const g=$("grid"),x=g.scrollLeft;g.replaceChildren(tb);g.scrollLeft=x;
+  const off=T.cols.length-T.vis.length;$("colsBtn").textContent=off?`Columns (${T.vis.length} of ${T.cols.length})`:"Columns";
+  heads();apply()}
+function heads(){const V=T.V;T.head.replaceChildren(...T.vis.map(i=>{const c=T.cols[i];
+  const b=el("button",{onclick:()=>colMenu(c)}),k=V.sorts.findIndex(s=>s[0]===c);
+  if(k>=0)b.append((V.sorts[k][1]>0?"▲":"▼")+(V.sorts.length>1?k+1:"")+" ");
+  c.split(/(?<=_)/).forEach((p,j)=>{if(j)b.append(el("wbr"));b.append(p)});
+  const h=el("th",{className:(i===T.pin?"pin ":"")+(V.f[c]||k>=0?"on":""),title:c},b);
+  if(k===0)h.setAttribute("aria-sort",V.sorts[0][1]>0?"ascending":"descending");return h}));
+  if(T.funnel)T.head.append(el("th"));
+  const n=new Set([...Object.keys(V.f),...V.sorts.map(s=>s[0])]);
+  $("filtBtn").textContent=n.size?`Filter & sort (${n.size})`:"Filter & sort";$("filtBtn").classList.toggle("act",n.size>0);
+  $("chips").replaceChildren(...[...n].map(c=>{const b=el("button",{textContent:describe(c)+"  ×",onclick:()=>{delete V.f[c];V.sorts=V.sorts.filter(s=>s[0]!==c);heads();apply()}});
+    b.setAttribute("aria-label","Remove "+describe(c));return b}));$("chips").hidden=!n.size}
+function describe(c){const V=T.V,f=V.f[c]||{},s=V.sorts.find(s=>s[0]===c),num=T.num[T.cols.indexOf(c)],p=[];
+  if(f.top)p.push(Math.abs(f.top)+(f.top>0?" largest":" smallest"));
+  if(f.min!=null&&f.max!=null)p.push(fmt(f.min)+" to "+fmt(f.max));else if(f.min!=null)p.push("from "+fmt(f.min));else if(f.max!=null)p.push("up to "+fmt(f.max));
+  if(f.set)p.push(f.set.size>2?f.set.size+" values":[...f.set].map(v=>v||"(blank)").join(", "));
+  if(f.has)p.push(`contains "${f.has}"`);
+  if(s)p.push(num?(s[1]>0?"smallest first":"largest first"):(s[1]>0?"A to Z":"Z to A"));
+  return c+": "+p.join(", ")}
+function match(r,fs){for(const[i,f]of fs){const v=r[i];
+  if(f.set&&!f.set.has(fmt(v)))return false;
+  if(f.has&&!fmt(v).toLowerCase().includes(f.has.toLowerCase()))return false;
+  if((f.min!=null||f.max!=null)&&(v==null||f.min!=null&&v<f.min||f.max!=null&&v>f.max))return false}
+  return true}
+function apply(){const V=T.V,q=V.q.trim().toLowerCase(),fs=Object.entries(V.f).map(([c,f])=>[T.cols.indexOf(c),f]).filter(x=>x[0]>=0);
+  const qs=["symbol","name","sector"].map(c=>T.cols.indexOf(c)).filter(i=>i>=0),qi=qs.length?qs:T.cols.map((_,i)=>i);
+  const base=T.rows.filter(r=>(!q||qi.some(i=>fmt(r[i]).toLowerCase().includes(q)))&&match(r,fs));
+  // "largest / smallest N" comes after all the other filters, one column at a time in tick order; ties are kept
+  T.show=fs.reduce((rows,[i,f])=>{if(!f.top)return rows;const n=Math.abs(f.top),up=f.top>0,v=rows.map(r=>r[i]).filter(x=>x!=null).sort((a,b)=>up?b-a:a-b);
+    const edge=v[Math.min(n,v.length)-1];return rows.filter(r=>r[i]!=null&&(up?r[i]>=edge:r[i]<=edge))},base);
+  const so=V.sorts.map(([c,d])=>[T.cols.indexOf(c),d]).filter(s=>s[0]>=0);
+  if(so.length)T.show.sort((a,b)=>{for(const[i,d]of so){const x=a[i],y=b[i];let k;
+    if(x==null||y==null)k=(x==null)-(y==null);
+    else k=d*(typeof x==="number"&&typeof y==="number"?x-y:String(x).localeCompare(String(y),"en",{numeric:true}));
+    if(k)return k}return 0});
+  $("count").textContent=T.show.length===T.rows.length?T.rows.length+" rows":T.show.length+" of "+T.rows.length;
+  $("clear").hidden=!(V.sorts.length||V.q||Object.keys(V.f).length);
+  $("grid").scrollTop=0;paint(true)}
+function paint(force){if(!T||!T.body.isConnected)return;
+  const g=$("grid"),n=T.show.length,vis=Math.ceil(g.clientHeight/rh)+1,cs=T.vis.length+(T.funnel?1:0);
+  const from=Math.max(0,Math.min(n-vis,Math.floor(g.scrollTop/rh))-12)&~7,to=Math.min(n,from+vis+32);
+  if(force!==true&&from===T.from&&to===T.to)return;T.from=from;T.to=to;
+  const pad=h=>{const td=el("td",{className:"sp",colSpan:cs});td.style.height=h+"px";return el("tr",{},td)};
+  const out=[];if(from)out.push(pad(from*rh));
+  for(let k=from;k<to;k++){const r=T.show[k],tr=el("tr",{className:T.stock?"r":""});
+    for(const i of T.vis){const c=T.cols[i],v=r[i],t=tint(i,v);
+      const td=el("td",{textContent:fmt(v),className:[cls(c,v),i===T.pin?"pin":"",T.num[i]?"n":"",t?"s":""].join(" ").trim()});
+      if(t)td.style.background=`linear-gradient(${t},${t}),var(--card)`;tr.append(td)}
+    if(T.funnel)tr.append(el("td",{},el("div",{className:"bar",style:`width:${r[1]/T.max*100}%`})));
+    if(T.stock){tr.tabIndex=0;tr.onclick=()=>detail(r);tr.onkeydown=e=>{if(e.key==="Enter")detail(r)}}
+    out.push(tr)}
+  if(to<n)out.push(pad((n-to)*rh));
+  if(!n)out.push(el("tr",{},el("td",{className:"none",colSpan:cs,textContent:"No rows match. Clear the search or filters."})));
+  T.body.replaceChildren(...out)}
+
+/* ---- zoom: pinch, buttons, Ctrl + mouse wheel ---- */
+const RH=36,ZMIN=.1,ZMAX=2;let Z=1,rh=RH;
+function setZoom(z,ax=0,ay=0){          // ax, ay: the point of the table that should stay still
+  const g=$("grid"),x=(g.scrollLeft+ax)/Z,y=(g.scrollTop+ay)/rh;
+  Z=Math.min(ZMAX,Math.max(ZMIN,z));rh=Math.max(4,Math.round(RH*Z));
+  g.style.setProperty("--z",Z);g.style.setProperty("--rh",rh+"px");
+  $("zv").textContent=Math.round(Z*100)+"%";store.set("gms_zoom",Z);
+  if(T){paint(true);g.scrollLeft=x*Z-ax;g.scrollTop=y*rh-ay;paint()}}
+const step=d=>{const s=[.1,.15,.2,.25,.3,.4,.5,.6,.7,.8,.9,1,1.15,1.3,1.5,1.75,2];return d>0?s.find(v=>v>Z+.005)||ZMAX:s.findLast(v=>v<Z-.005)||ZMIN};
+{const g=$("grid");let p=null,raf=0;
+  const two=e=>{const[a,b]=e.touches,r=g.getBoundingClientRect();return{d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,x:(a.clientX+b.clientX)/2-r.left,y:(a.clientY+b.clientY)/2-r.top}};
+  const move=e=>{if(!p||e.touches.length!==2)return;if(e.cancelable)e.preventDefault();const n=two(e);cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(p)setZoom(p.z*n.d/p.d,n.x,n.y)})},end=()=>{p=null};
+  // Zooming redraws the rows, so listen on the touched cells themselves: they keep getting the fingers' moves.
+  g.addEventListener("touchstart",e=>{if(e.touches.length!==2||!T)return;p={...two(e),z:Z};if(e.cancelable)e.preventDefault();
+    for(const t of e.touches){t.target.addEventListener("touchmove",move,{passive:false});t.target.addEventListener("touchend",end);t.target.addEventListener("touchcancel",end)}},{passive:false});
+  g.addEventListener("gesturestart",e=>e.preventDefault());
+  g.addEventListener("wheel",e=>{if(e.ctrlKey){e.preventDefault();const r=g.getBoundingClientRect();setZoom(Z*Math.exp(-e.deltaY/400),e.clientX-r.left,e.clientY-r.top)}},{passive:false})}
+$("zin").onclick=()=>setZoom(step(1));$("zout").onclick=()=>setZoom(step(-1));$("zv").onclick=()=>setZoom(1);
+$("fit").onclick=()=>{if(T){setZoom(($("grid").clientWidth-1)/T.tw);$("grid").scrollLeft=0}};
+
+/* ---- pop-ups ---- */
+function popup(title,body,foot=[]){$("dt").textContent=title;$("dbody").replaceChildren(...body);$("df").replaceChildren(...foot);$("df").hidden=!foot.length;
+  if(!$("dlg").open)$("dlg").showModal();$("dbody").scrollTop=0}
+function detail(r){const g=c=>r[T.cols.indexOf(c)];
+  popup([g("symbol"),g("name")].filter(Boolean).join(" · ")||"Stock",T.cols.map((c,i)=>el("div",{className:"kv"},el("span",{textContent:c}),
+    el("span",{textContent:fmt(r[i])||"–",className:cls(c,r[i])}))))}
+const btn=(t,f,c="")=>el("button",{type:"button",textContent:t,className:c,onclick:f});
+/* Sort and filter controls for one column. read() gives the filter, or null for none. */
+function editor(c,onSort){const i=T.cols.indexOf(c),num=T.num[i],V=T.V,f=V.f[c]||{},E={c,sort:(V.sorts.find(s=>s[0]===c)||[0,0])[1]};
+  const lab=t=>el("p",{className:"lab",textContent:t}),sb=[[num?"Smallest first":"A to Z",1],[num?"Largest first":"Z to A",-1]].map(([t,d])=>{const b=btn(t,()=>{E.sort=E.sort===d?0:d;mark();onSort&&onSort(E.sort)});b.d=d;return b});
+  const mark=()=>sb.forEach(b=>{b.classList.toggle("sel",b.d===E.sort);b.setAttribute("aria-pressed",b.d===E.sort)});mark();
+  const k=[lab("Sort"),el("div",{className:"row"},...sb)];let top,a,b,has,bx;
+  if(num){
+    top=el("select",{},el("option",{value:0,textContent:"All values"}),...[1,-1].flatMap(d=>[5,10,25,50,100].map(n=>el("option",{value:d*n,textContent:n+(d>0?" largest":" smallest")}))));
+    top.value=f.top||0;top.setAttribute("aria-label",c+" show");
+    a=el("input",{type:"number",step:"any",placeholder:"From",value:f.min??""});b=el("input",{type:"number",step:"any",placeholder:"To",value:f.max??""});
+    a.setAttribute("aria-label",c+" from");b.setAttribute("aria-label",c+" to");
+    k.push(lab("Show"),el("div",{className:"row"},top),lab("Only values between"),el("div",{className:"row"},a,b))}
+  const vals=[...new Set(T.rows.map(r=>fmt(r[i])))].sort((x,y)=>x.localeCompare(y,"en",{numeric:true}));
+  if(vals.length<=(num?12:300)){
+    bx=vals.map(v=>{const x=el("input",{type:"checkbox",checked:!!f.set&&f.set.has(v)});x.v=v;x.l=el("label",{},x,v||"(blank)");return x});
+    k.push(lab("Tick the values to show (none ticked = all)"));
+    if(vals.length>8){const s=el("input",{type:"search",placeholder:"Find a value",oninput:()=>bx.forEach(x=>x.l.hidden=!x.v.toLowerCase().includes(s.value.trim().toLowerCase()))});s.setAttribute("aria-label","Find a value");
+      k.push(el("div",{className:"row"},s,btn("Tick all shown",()=>{const l=bx.filter(x=>!x.l.hidden),on=!l.every(x=>x.checked);l.forEach(x=>x.checked=on)})))}
+    k.push(el("div",{className:"vals"},...bx.map(x=>x.l)))}
+  else if(!num){has=el("input",{type:"search",placeholder:"Contains text",value:f.has||""});has.setAttribute("aria-label",c+" contains");k.push(lab("Show only"),el("div",{className:"row"},has))}
+  E.node=el("div",{className:"ed"},...k);
+  E.read=()=>{const n=x=>!x||x.value===""?null:+x.value,o={},s=bx?bx.filter(x=>x.checked).map(x=>x.v):[];
+    if(top&&+top.value)o.top=+top.value;if(n(a)!=null)o.min=n(a);if(n(b)!=null)o.max=n(b);
+    if(s.length)o.set=new Set(s);if(has&&has.value.trim())o.has=has.value.trim();
+    return Object.keys(o).length?o:null};
+  return E}
+const redo=()=>{$("dlg").close();heads();apply()};
+function colMenu(c){const V=T.V,E=editor(c,d=>{V.sorts=d?[[c,d]]:[];save()});
+  const save=()=>{const f=E.read();if(f)V.f[c]=f;else delete V.f[c];redo()};
+  const foot=[];if(T.stock&&T.cols.indexOf(c)!==T.pin)foot.push(btn("Hide column",()=>{hidden.add(c);saveHidden();$("dlg").close();build()}));
+  if(V.f[c])foot.push(btn("Remove filter",()=>{delete V.f[c];redo()}));
+  popup(c,[E.node],[...foot,btn("Apply",save,"main")])}
+/* Several columns at once: tick columns, set each one, apply together. Sorting follows the tick order. */
+function multi(){const V=T.V,on=new Map(),start=[...new Set([...(V.order||[]),...V.sorts.map(s=>s[0]),...Object.keys(V.f)])].filter(c=>T.cols.includes(c)&&(V.f[c]||V.sorts.some(s=>s[0]===c)));
+  const rows=T.cols.map(c=>{const x=el("input",{type:"checkbox"}),box=el("div",{className:"mc"},el("label",{},x,c));box.c=c;box.x=x;
+    box.set=v=>{x.checked=v;if(v){const E=editor(c);on.set(c,E);box.append(E.node)}else{on.get(c)?.node.remove();on.delete(c)}};
+    x.onchange=()=>box.set(x.checked);return box});
+  start.forEach(c=>rows.find(r=>r.c===c).set(true));
+  rows.sort((a,b)=>b.x.checked-a.x.checked);
+  popup("Filter & sort",[el("p",{className:"lab",textContent:"Tick one or more columns and set each one. A stock must match all of them. Sorting and largest/smallest work in the order you tick."}),...rows],
+    [btn("Clear all",()=>{V.f={};V.sorts=[];redo()}),btn("Apply",()=>{V.f={};V.sorts=[];V.order=[...on.keys()];for(const[c,E]of on){const f=E.read();if(f)V.f[c]=f;if(E.sort)V.sorts.push([c,E.sort])}redo()},"main")])}
+/* Which columns to show. Saved on this phone; the tapped stock still shows every column. */
+let hidden=new Set(JSON.parse(store.get("gms_hidden")||"[]"));
+const saveHidden=()=>store.set("gms_hidden",JSON.stringify([...hidden]));
+function pickCols(){const bx=T.cols.map((c,i)=>{const x=el("input",{type:"checkbox",checked:i===T.pin||!hidden.has(c),disabled:i===T.pin});x.c=c;return x}),all=v=>bx.forEach(x=>{if(!x.disabled)x.checked=v});
+  popup("Columns to show",[el("div",{className:"row"},btn("Tick all",()=>all(true)),btn("Untick all",()=>all(false))),el("div",{className:"vals"},...bx.map(x=>el("label",{},x,x.c)))],
+    [btn("Show these columns",()=>{bx.forEach(x=>x.checked?hidden.delete(x.c):hidden.add(x.c));saveHidden();$("dlg").close();build()},"main")])}
+$("filtBtn").onclick=multi;$("colsBtn").onclick=pickCols;$("info").onclick=()=>$("info").classList.toggle("open");
+$("dx").onclick=()=>$("dlg").close();
+$("dlg").onclick=e=>{if(e.target===$("dlg"))$("dlg").close()};
+$("q").oninput=()=>{T.V.q=$("q").value;apply()};
+$("clear").onclick=()=>{Object.assign(T.V,{q:"",sorts:[],f:{}});$("q").value="";heads();apply()};
+$("grid").addEventListener("scroll",()=>requestAnimationFrame(paint),{passive:true});
+addEventListener("resize",()=>paint(true));
+setZoom(+store.get("gms_zoom")||1);
+$("refresh").onclick=()=>{if(!key)return;start()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&key)start()});
+setInterval(()=>{showWhen();if(!document.hidden&&key)start()},300000);
+addEventListener("hashchange",()=>location.reload());
+(async()=>{
+  if(!window.DecompressionStream||!window.crypto?.subtle)return message("This phone's browser is too old for the app. Update Chrome or iOS and open the link again.");
+  if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+  const k=readKey(location.hash)||store.get("gms_key");
+  if(!k)return askKey();
+  await useKey(k);start()})();
+</script>
+</body>
+</html>
